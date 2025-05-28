@@ -186,7 +186,6 @@ def extension__tts_generation_webui():
     return {
         "package_name": "extension_vall_e_x",
         "name": "Vall-E-X",
-        "version": "0.0.1",
         "requirements": "git+https://github.com/rsxdalv/extension_vall_e_x@main",
         "description": "Multilingual text-to-speech model supporting English, Chinese, and Japanese",
         "extension_type": "interface",
