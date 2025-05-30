@@ -3,7 +3,7 @@ import setuptools
 setuptools.setup(
     name="extension_vall_e_x",
     packages=setuptools.find_namespace_packages(),
-    version="0.0.1",
+    version="0.1.0",
     author="rsxdalv",
     description="Vall-E-X: Multilingual text-to-speech model supporting English, Chinese, and Japanese",
     url="https://github.com/rsxdalv/extension_vall_e_x",

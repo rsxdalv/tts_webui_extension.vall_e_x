@@ -89,96 +89,102 @@ def split_text_into_sentences(text):
 
 
 def ui():
+    gr.Markdown(f"# Vall-E-X")
     gr.Markdown(
         """
-    # Vall-E-X
     Multilingual text-to-speech model supporting English, Chinese, and Japanese
     """
     )
-
-    text = gr.Textbox(label="Text", lines=3, placeholder="Enter text here...")
-    prompt = gr.Textbox(label="Prompt", visible=False, value="")
-
-    with gr.Accordion("Analyze text", open=False):
-        split_text_into_sentences_button = gr.Button("Preview sentences")
-        split_text = gr.Textbox(label="Text after split")
-
-        split_text_into_sentences_button.click(
-            fn=split_text_into_sentences,
-            inputs=[text],
-            outputs=[split_text],
-            api_name="vall_e_x_split_text_into_sentences",
-        )
-
-        split_text_into_tokens_button = gr.Button("Preview tokens")
-        tokens = gr.Textbox(label="Tokens")
-
-    gr.Markdown(
-        """
-        For longer audio generation, two extension modes are available:
-
-        - (Default) short: This will only generate as long as the model's context length.
-        - fixed-prompt: This mode will keep using the same prompt the user has provided, and generate audio sentence by sentence.
-        - sliding-window: This mode will use the last sentence as the prompt for the next sentence, but has some concern on speaker maintenance.
-    """
-    )
     with gr.Row():
-        language = gr.Radio(
-            ["English", "中文", "日本語", "Mix"],
-            label="Language",
-            value="Mix",
+        inner_ui()
+
+
+def inner_ui():
+    with gr.Column():
+        text = gr.Textbox(label="Text", lines=3, placeholder="Enter text here...")
+        generate_button = gr.Button("Generate", variant="primary")
+        prompt = gr.Textbox(label="Prompt", visible=False, value="")
+
+        with gr.Accordion("Analyze text", open=False):
+            split_text_into_sentences_button = gr.Button("Preview sentences")
+            split_text = gr.Textbox(label="Text after split")
+
+            split_text_into_sentences_button.click(
+                fn=split_text_into_sentences,
+                inputs=[text],
+                outputs=[split_text],
+                api_name="vall_e_x_split_text_into_sentences",
+            )
+
+            split_text_into_tokens_button = gr.Button("Preview tokens")
+            tokens = gr.Textbox(label="Tokens")
+
+        gr.Markdown(
+            """
+            For longer audio generation, two extension modes are available:
+
+            - (Default) short: This will only generate as long as the model's context length.
+            - fixed-prompt: This mode will keep using the same prompt the user has provided, and generate audio sentence by sentence.
+            - sliding-window: This mode will use the last sentence as the prompt for the next sentence, but has some concern on speaker maintenance.
+        """
+        )
+        with gr.Row():
+            language = gr.Radio(
+                ["English", "中文", "日本語", "Mix"],
+                label="Language",
+                value="Mix",
+            )
+
+            accent = gr.Radio(
+                ["English", "中文", "日本語", "no-accent"],
+                label="Accent",
+                value="no-accent",
+            )
+
+            mode = gr.Radio(
+                ["short", "fixed-prompt", "sliding-window"],
+                label="Mode",
+                value="short",
+            )
+
+        seed, randomize_seed_callback = randomize_seed_ui()
+        unload_model_button("valle_x")
+
+    with gr.Column():
+        audio_out = gr.Audio(label="Generated audio")
+
+        split_text_into_tokens_button.click(
+            fn=preprocess_text,
+            inputs=[text, language],
+            outputs=[tokens],
+            api_name="vall_e_x_tokenize",
         )
 
-        accent = gr.Radio(
-            ["English", "中文", "日本語", "no-accent"],
-            label="Accent",
-            value="no-accent",
+        input_dict = {
+            text: "text",
+            prompt: "prompt",
+            language: "language",
+            accent: "accent",
+            mode: "mode",
+            seed: "seed",
+        }
+
+        output_dict = {
+            "audio_out": audio_out,
+            "metadata": gr.JSON(visible=False),
+            "folder_root": gr.Textbox(visible=False),
+        }
+
+        generate_button.click(
+            **randomize_seed_callback,
+        ).then(
+            **dictionarize(
+                fn=generate_audio_gradio,
+                inputs=input_dict,
+                outputs=output_dict,
+            ),
+            api_name="vall_e_x_generate",
         )
-
-        mode = gr.Radio(
-            ["short", "fixed-prompt", "sliding-window"],
-            label="Mode",
-            value="short",
-        )
-
-    seed, randomize_seed_callback = randomize_seed_ui()
-    unload_model_button("valle_x")
-
-    audio_out = gr.Audio(label="Generated audio")
-    generate_button = gr.Button("Generate")
-
-    split_text_into_tokens_button.click(
-        fn=preprocess_text,
-        inputs=[text, language],
-        outputs=[tokens],
-        api_name="vall_e_x_tokenize",
-    )
-
-    input_dict = {
-        text: "text",
-        prompt: "prompt",
-        language: "language",
-        accent: "accent",
-        mode: "mode",
-        seed: "seed",
-    }
-
-    output_dict = {
-        "audio_out": audio_out,
-        "metadata": gr.JSON(visible=False),
-        "folder_root": gr.Textbox(visible=False),
-    }
-
-    generate_button.click(
-        **randomize_seed_callback,
-    ).then(
-        **dictionarize(
-            fn=generate_audio_gradio,
-            inputs=input_dict,
-            outputs=output_dict,
-        ),
-        api_name="vall_e_x_generate",
-    )
 
 
 def extension__tts_generation_webui():
