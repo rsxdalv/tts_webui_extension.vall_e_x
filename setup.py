@@ -1,12 +1,12 @@
 import setuptools
 
 setuptools.setup(
-    name="extension_vall_e_x",
+    name="tts_webui_extension.vall_e_x",
     packages=setuptools.find_namespace_packages(),
     version="0.1.0",
     author="rsxdalv",
     description="Vall-E-X: Multilingual text-to-speech model supporting English, Chinese, and Japanese",
-    url="https://github.com/rsxdalv/extension_vall_e_x",
+    url="https://github.com/rsxdalv/tts_webui_extension.vall_e_x",
     project_urls={},
     scripts=[],
     install_requires=[
@@ -18,3 +18,4 @@ setuptools.setup(
         "Operating System :: OS Independent",
     ],
 )
+
