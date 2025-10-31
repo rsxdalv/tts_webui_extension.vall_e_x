@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tts_webui_extension.vall_e_x"
+version = "0.1.1"
+description = "Vall-E-X: Multilingual text-to-speech model supporting English, Chinese, and Japanese"
+readme = "README.md"
+authors = [
+    {name = "rsxdalv"}
+]
+requires-python = ">=3.7"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "valle-x @ https://github.com/rsxdalv/VALL-E-X/releases/download/v0.0.1/valle_x-0.0.1-py3-none-any.whl",
+]
+
+[project.urls]
+Homepage = "https://github.com/rsxdalv/tts_webui_extension.vall_e_x"
+
+[tool.setuptools.packages.find]
+namespaces = true

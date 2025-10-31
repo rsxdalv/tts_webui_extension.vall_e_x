@@ -2,7 +2,6 @@ import gradio as gr
 
 from tts_webui.decorators.gradio_dict_decorator import dictionarize
 from tts_webui.utils.randomize_seed import randomize_seed_ui
-from tts_webui.utils.manage_model_state import manage_model_state
 from tts_webui.utils.list_dir_models import unload_model_button
 from tts_webui.decorators.decorator_apply_torch_seed import decorator_apply_torch_seed
 from tts_webui.decorators.decorator_log_generation import decorator_log_generation
@@ -17,37 +16,7 @@ from tts_webui.extensions_loader.decorator_extensions import (
     decorator_extension_inner,
 )
 
-
-def preprocess_text(text, language="auto"):
-    from valle_x.utils.generation import (
-        text_tokenizer,
-        lang2token,
-        langid,
-    )
-
-    language = get_lang(language)
-    text = text.replace("\n", "").strip(" ")
-    # detect language
-    if language == "auto":
-        language = langid.classify(text)[0]
-    lang_token = lang2token[language]
-    text = lang_token + text + lang_token
-    return str(text_tokenizer.tokenize(text=f"_{text}".strip()))
-
-
-@manage_model_state("valle_x")
-def preload_models_if_needed(checkpoints_dir):
-    from valle_x.utils.generation import preload_models
-
-    preload_models(checkpoints_dir=checkpoints_dir)
-    return "Loaded"  # workaround because preload_models returns None
-
-
-def get_lang(language):
-    from valle_x.utils.generation import langdropdown2token, token2lang
-
-    lang = token2lang[langdropdown2token[language]]
-    return lang if lang != "mix" else "auto"
+from .api import tts, preprocess_text
 
 
 @decorator_extension_outer
@@ -61,25 +30,7 @@ def get_lang(language):
 @decorator_extension_inner
 @log_function_time
 def generate_audio_gradio(text, prompt, language, accent, mode, **kwargs):
-    from valle_x.utils.generation import (
-        SAMPLE_RATE,
-        generate_audio,
-        generate_audio_from_long_text,
-    )
-
-    preload_models_if_needed("./data/models/vall-e-x/")
-    lang = get_lang(language)
-
-    prompt = prompt if prompt != "" else None
-    generate_fn = generate_audio if mode == "short" else generate_audio_from_long_text
-    audio_array = generate_fn(
-        text=text,
-        prompt=prompt,
-        language=lang,
-        accent=accent,
-        **({"mode": mode} if mode != "short" else {}),
-    )
-    return {"audio_out": (SAMPLE_RATE, audio_array)}
+    return tts(text=text, prompt=prompt, language=language, accent=accent, mode=mode)
 
 
 def split_text_into_sentences(text):
