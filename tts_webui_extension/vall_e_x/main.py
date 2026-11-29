@@ -140,6 +140,10 @@ def inner_ui():
 
 def extension__tts_generation_webui():
     ui()
+    from .openai_api_adapter import register
+
+    register()
+
     return {
         "package_name": "extension_vall_e_x",
         "name": "Vall-E-X",
