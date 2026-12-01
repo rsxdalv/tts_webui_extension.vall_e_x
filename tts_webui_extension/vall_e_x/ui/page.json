@@ -1,0 +1,291 @@
+{
+  "schema": 1,
+  "id": "vall-e-x",
+  "title": "VALL-E X",
+  "state": {
+    "seed": 0,
+    "use_random_seed": true,
+    "text": "",
+    "prompt": "",
+    "language": "Mix",
+    "accent": "no-accent",
+    "mode": "short",
+    "tokens": "",
+    "split_text": ""
+  },
+  "history": "vall-e-x",
+  "data": {},
+  "calls": {
+    "ext": [
+      "generate",
+      "split_text",
+      "tokenize"
+    ],
+    "host": [
+      "state.patch",
+      "state.reset"
+    ],
+    "logic": []
+  },
+  "root": {
+    "type": "div",
+    "children": [
+      {
+        "type": "div",
+        "props": {
+          "className": "flex w-full flex-col gap-y-4 p-4"
+        },
+        "children": [
+          {
+            "type": "Accordion",
+            "props": {
+              "title": "Description"
+            },
+            "children": [
+              {
+                "type": "p",
+                "children": [
+                  "VALL-E X is an amazing multilingual text-to-speech (TTS) model proposed by Microsoft. While Microsoft initially publish in their research paper, they did not release any code or pretrained models. Recognizing the potential and value of this technology, our team took on the challenge to reproduce the results and train our own model. We are glad to share our trained VALL-E X model with the community, allowing everyone to experience the power next-generation TTS! 🎧"
+                ]
+              },
+              {
+                "type": "Separator"
+              },
+              {
+                "type": "p",
+                "children": [
+                  "Implemention GitHub page: https://github.com/Plachtaa/VALL-E-X"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "div",
+            "props": {
+              "className": "flex w-full justify-center gap-x-6"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex w-1/2 flex-col gap-y-2"
+                },
+                "children": [
+                  {
+                    "type": "TextArea",
+                    "props": {
+                      "bind": "text",
+                      "label": "Text",
+                      "rows": 6
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "props": {
+                      "variant": "secondary",
+                      "onClick": {
+                        "call": "ext:tokenize",
+                        "args": {
+                          "text": "text",
+                          "language": "language"
+                        },
+                        "then": [
+                          {
+                            "call": "host:state.patch",
+                            "args": {
+                              "tokens": "result.tokens"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      "Preview Tokens"
+                    ]
+                  },
+                  {
+                    "type": "TextArea",
+                    "props": {
+                      "bind": "tokens",
+                      "rows": 2,
+                      "disabled": "true"
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "props": {
+                      "variant": "secondary",
+                      "onClick": {
+                        "call": "ext:split_text",
+                        "args": {
+                          "text": "text"
+                        },
+                        "then": [
+                          {
+                            "call": "host:state.patch",
+                            "args": {
+                              "split_text": "result.split_text"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      "Preview sentences"
+                    ]
+                  },
+                  {
+                    "type": "TextArea",
+                    "props": {
+                      "bind": "split_text",
+                      "rows": 2,
+                      "disabled": "true"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex w-1/2 flex-col gap-y-2"
+                },
+                "children": [
+                  {
+                    "type": "Radio",
+                    "props": {
+                      "bind": "language",
+                      "label": "Language",
+                      "options": [
+                        {
+                          "value": "Mix",
+                          "label": "Mix"
+                        },
+                        {
+                          "value": "English",
+                          "label": "English"
+                        },
+                        {
+                          "value": "中文",
+                          "label": "Chinese 中文"
+                        },
+                        {
+                          "value": "日本語",
+                          "label": "Japanese 日本語"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Radio",
+                    "props": {
+                      "bind": "accent",
+                      "label": "Accent",
+                      "options": [
+                        {
+                          "value": "no-accent",
+                          "label": "No Accent"
+                        },
+                        {
+                          "value": "English",
+                          "label": "English"
+                        },
+                        {
+                          "value": "中文",
+                          "label": "Chinese 中文"
+                        },
+                        {
+                          "value": "日本語",
+                          "label": "Japanese 日本語"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Accordion",
+                    "props": {
+                      "title": "For longer audio generation, two extension modes are available:"
+                    },
+                    "children": [
+                      {
+                        "type": "p",
+                        "children": [
+                          "(Default) short: This will only generate as long as the model's context length. fixed-prompt: This mode will keep using the same prompt the user has provided, and generate audio sentence by sentence. sliding-window: This mode will use the last sentence as the prompt for the next sentence, but has some concern on speaker maintenance."
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Radio",
+                    "props": {
+                      "bind": "mode",
+                      "label": "Long Audio Generation Mode",
+                      "options": [
+                        {
+                          "value": "short",
+                          "label": "Short"
+                        },
+                        {
+                          "value": "fixed-prompt",
+                          "label": "Fixed Prompt"
+                        },
+                        {
+                          "value": "sliding-window",
+                          "label": "Sliding Window"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "SeedInput",
+                    "props": {
+                      "bind": "seed",
+                      "randomBind": "use_random_seed"
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "props": {
+                      "variant": "secondary",
+                      "onClick": {
+                        "call": "host:state.reset"
+                      }
+                    },
+                    "children": [
+                      "Reset Parameters"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "div",
+            "props": {
+              "className": "flex flex-row gap-2"
+            },
+            "children": [
+              {
+                "type": "AudioOutput",
+                "props": {
+                  "label": "Vallex Output"
+                }
+              },
+              {
+                "type": "HyperParameters"
+              }
+            ]
+          },
+          {
+            "type": "History",
+            "props": {
+              "filter": [
+                "sendToVallex"
+              ],
+              "labelKey": "text"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

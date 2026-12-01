@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tts_webui_extension.vall_e_x"
-version = "0.1.2"
+version = "0.2.0"
 description = "Vall-E-X: Multilingual text-to-speech model supporting English, Chinese, and Japanese"
 readme = "README.md"
 authors = [
@@ -23,6 +23,9 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/rsxdalv/tts_webui_extension.vall_e_x"
+
+[tool.setuptools.package-data]
+"tts_webui_extension.vall_e_x" = ["ui/*.json", "ui/*.js"]
 
 [tool.setuptools.packages.find]
 namespaces = true
